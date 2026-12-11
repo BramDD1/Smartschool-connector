@@ -1,0 +1,28 @@
+# Render Blueprint: Smartschool MCP-server (dbz.smartschool.be) voor Claude
+services:
+  - type: web
+    name: smartschool-dbz-bram
+    runtime: python
+    plan: free
+    region: frankfurt
+    # Vastgepinde commit van github.com/MauroDruwel/Smartschool-MCP (1 dec 2026).
+    # PyPI-versie 0.3.0 mist get_course_documents (Documenten van vakken);
+    # deze commit heeft die tool wel. Terug naar PyPI: pip install smartschool-mcp==0.3.0
+    buildCommand: pip install git+https://github.com/MauroDruwel/Smartschool-MCP@a5b5690a768f110a6bb29ab90028035a9ff573d1
+    startCommand: smartschool-mcp --transport streamable-http --host 0.0.0.0 --port 10000
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: SMARTSCHOOL_MAIN_URL
+        value: dbz.smartschool.be
+      # De server weigert te starten met inloggen als SMARTSCHOOL_MFA leeg is.
+      # Deze datum is een vaste dummy: hij wordt alleen gebruikt als Smartschool
+      # om een geboortedatum vraagt, en dat doet dbz.smartschool.be voor dit account niet.
+      - key: SMARTSCHOOL_MFA
+        value: "2000-01-01"
+      - key: MCP_API_KEY
+        generateValue: true
+      - key: SMARTSCHOOL_USERNAME
+        sync: false
+      - key: SMARTSCHOOL_PASSWORD
+        sync: false
