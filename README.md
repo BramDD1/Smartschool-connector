@@ -31,14 +31,17 @@ Er staat geen wachtwoord in deze repo. Je gebruikersnaam en wachtwoord vul je al
    want Safari stuurt geen sleutel mee.
 6. **Oude connector verwijderen.** Ga naar [claude.ai/customize/connectors](https://claude.ai/customize/connectors),
    tik op de oude connector **Smartschool** en kies **Remove** / **Verwijderen**.
-7. **Nieuwe connector toevoegen.** Op dezelfde pagina: **+ Add** → **Add custom connector**.
+7. **Nieuwe connector toevoegen.** Op dezelfde pagina: **+ Add** → **Add custom connector**
+   (Nederlands: **Voeg aangepaste connector toe**).
    - Naam: `Smartschool`
    - URL: `https://<servicenaam>.onrender.com/mcp` (het adres uit stap 5, mét `/mcp`)
-   - Aanmeldmethode: **API key**
-   - Send as: **Authorization: Bearer**
-   - Sleutel: plak de `MCP_API_KEY` uit stap 4
+   - Authenticatie: **Zonder inloggen**. De gele waarschuwing dat inloggen vereist is, mag je negeren.
+   - Aanvraagheaders: tik op **+ Voeg header toe**
+     - Naam: `X-API-Key`
+     - Waarde: alleen de `MCP_API_KEY` uit stap 4 (zonder `Bearer` ervoor)
 
-   Tik op **Add** / **Opslaan**.
+   Tik op **Voeg toe**. Gebruik niet de headernaam `Authorization`: die weigert Claude
+   met de melding "invalid authorization".
 8. **Connector aanzetten in een chat.** Open de Claude-app, start een nieuwe chat, tik op
    **+** → **Connectors** en zet **Smartschool** aan.
 
@@ -64,7 +67,8 @@ stap 5 in Safari te openen.
 | Build mislukt op Render | Kijk bij **Logs**. Controleer dat `PYTHON_VERSION` op `3.12.8` staat (bij **Environment**) en tik op **Manual Deploy** → **Deploy latest commit**. |
 | Safari laadt lang of geeft time-out | De server slaapt. Wacht ongeveer 1 minuut en vernieuw de pagina. |
 | Claude zegt dat de connector niet bereikbaar is | Open eerst het adres in Safari (server wekken) en probeer opnieuw. Controleer dat de URL eindigt op `/mcp`. |
-| `Unauthorized` in Claude | De sleutel klopt niet. Kopieer `MCP_API_KEY` opnieuw (zonder spaties) en pas de connector aan, of verwijder hem en voeg hem opnieuw toe. |
+| "invalid authorization" bij **Voeg toe** | Je gebruikte de headernaam `Authorization`. Gebruik `X-API-Key` met alleen de sleutel als waarde. |
+| `Unauthorized` in Claude | De sleutel klopt niet. Kopieer `MCP_API_KEY` opnieuw en pas de connector aan, of verwijder hem en voeg hem opnieuw toe. |
 | Claude zegt dat inloggen bij Smartschool mislukt | Controleer `SMARTSCHOOL_USERNAME` en `SMARTSCHOOL_PASSWORD` bij **Environment**, sla op en wacht op een nieuwe deploy. |
 | Nieuw Smartschool-wachtwoord | Pas `SMARTSCHOOL_PASSWORD` aan bij **Environment** en sla op. De connector in Claude hoeft niet te veranderen. |
 | Je wilt de sleutel vervangen | Wijzig `MCP_API_KEY` bij **Environment** en zet dezelfde nieuwe waarde in de connector in Claude. |
@@ -75,4 +79,7 @@ stap 5 in Safari te openen.
   van PyPI-versie 0.3.0, omdat 0.3.0 de tool `get_course_documents` (vakdocumenten) nog niet heeft.
 - `SMARTSCHOOL_MFA` staat op een vaste dummydatum: de server vereist dat het veld gevuld is,
   maar gebruikt het alleen als Smartschool om een geboortedatum vraagt.
-- De server is beveiligd met `MCP_API_KEY` (Bearer-token). Zonder die sleutel geeft `/mcp` `401 Unauthorized`.
+- De server is beveiligd met `MCP_API_KEY`. Zonder die sleutel geeft `/mcp` `401 Unauthorized`.
+- `start.py` start de gewone server, maar zet een header `X-API-Key: <sleutel>` om naar
+  `Authorization: Bearer <sleutel>`, omdat Claude zelf geen `Authorization`-header laat instellen.
+  De sleutel wordt daarna door de server zelf gecontroleerd.
