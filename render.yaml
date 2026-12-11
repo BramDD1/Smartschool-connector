@@ -17,11 +17,10 @@ services:
         value: "3.12.8"
       - key: SMARTSCHOOL_MAIN_URL
         value: dbz.smartschool.be
-      # De server weigert te starten met inloggen als SMARTSCHOOL_MFA leeg is.
-      # Deze datum is een vaste dummy: hij wordt alleen gebruikt als Smartschool
-      # om een geboortedatum vraagt, en dat doet dbz.smartschool.be voor dit account niet.
+      # Geboortedatum (JJJJ-MM-DD) die Smartschool vraagt bij inloggen vanaf een
+      # nieuwe plek. Vul je zelf in bij Render; staat nooit in deze repo.
       - key: SMARTSCHOOL_MFA
-        value: "2000-01-01"
+        sync: false
       - key: MCP_API_KEY
         generateValue: true
       - key: SMARTSCHOOL_USERNAME

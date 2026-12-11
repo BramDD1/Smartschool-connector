@@ -16,6 +16,8 @@ Er staat geen wachtwoord in deze repo. Je gebruikersnaam en wachtwoord vul je al
    `smartschool-dbz-bram`. Vul in:
    - `SMARTSCHOOL_USERNAME`: je Smartschool-gebruikersnaam
    - `SMARTSCHOOL_PASSWORD`: je Smartschool-wachtwoord
+   - `SMARTSCHOOL_MFA`: je geboortedatum als `JJJJ-MM-DD` (bv. `2009-03-04`). Smartschool vraagt
+     die bij inloggen vanaf een nieuwe plek, zoals de server van Render.
 
    Tik daarna op **Deploy Blueprint** (of **Apply**). Er wordt geen betaalkaart gevraagd voor het gratis plan.
 3. **Wachten tot "Live".** Open in het Render-dashboard de service `smartschool-dbz-bram`.
@@ -70,6 +72,8 @@ stap 5 in Safari te openen.
 | "invalid authorization" bij **Voeg toe** | Je gebruikte de headernaam `Authorization`. Gebruik `X-API-Key` met alleen de sleutel als waarde. |
 | `Unauthorized` in Claude | De sleutel klopt niet. Kopieer `MCP_API_KEY` opnieuw en pas de connector aan, of verwijder hem en voeg hem opnieuw toe. |
 | Claude zegt dat inloggen bij Smartschool mislukt | Controleer `SMARTSCHOOL_USERNAME` en `SMARTSCHOOL_PASSWORD` bij **Environment**, sla op en wacht op een nieuwe deploy. |
+| Logs tonen `rejected the account verification` | `SMARTSCHOOL_MFA` klopt niet. Zet je geboortedatum als `JJJJ-MM-DD` bij **Environment** en kies **Save, rebuild, and deploy**. |
+| Logs tonen `rejected the password` | Gebruikersnaam of wachtwoord klopt niet. Pas ze aan bij **Environment**. |
 | Nieuw Smartschool-wachtwoord | Pas `SMARTSCHOOL_PASSWORD` aan bij **Environment** en sla op. De connector in Claude hoeft niet te veranderen. |
 | Je wilt de sleutel vervangen | Wijzig `MCP_API_KEY` bij **Environment** en zet dezelfde nieuwe waarde in de connector in Claude. |
 
@@ -77,8 +81,7 @@ stap 5 in Safari te openen.
 
 - `render.yaml` installeert Smartschool-MCP op een vaste commit van de GitHub-broncode in plaats
   van PyPI-versie 0.3.0, omdat 0.3.0 de tool `get_course_documents` (vakdocumenten) nog niet heeft.
-- `SMARTSCHOOL_MFA` staat op een vaste dummydatum: de server vereist dat het veld gevuld is,
-  maar gebruikt het alleen als Smartschool om een geboortedatum vraagt.
+- `SMARTSCHOOL_MFA` is je geboortedatum. De server vult die alleen in als Smartschool erom vraagt.
 - De server is beveiligd met `MCP_API_KEY`. Zonder die sleutel geeft `/mcp` `401 Unauthorized`.
 - `start.py` start de gewone server, maar zet een header `X-API-Key: <sleutel>` om naar
   `Authorization: Bearer <sleutel>`, omdat Claude zelf geen `Authorization`-header laat instellen.
